@@ -1,0 +1,788 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dos horas, tres partes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout as in ../futuro/; .ira = imperfecto, .ind = indefinido y perfecto, .cn = perífrasis, .fut = futuro, .pre = presente, .sub = pres. subj. */
+:root{
+  --bg:#f2f5f8; --surface:#ffffff; --ink:#14212b; --muted:#566573; --line:#d6dee6;
+  --ira:#1f4fa6; --ira-soft:#e2eaf8;
+  --fut:#a85a12; --fut-soft:#f8eadb;
+  --ok:#1f7a49; --ok-soft:#ddf1e5; --bad:#b42a22; --bad-soft:#f9e1df; --warn:#8a6100; --warn-soft:#fbefcf;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f171d; --surface:#17222b; --ink:#e5edf3; --muted:#9aa9b5; --line:#2a3946;
+  --ira:#8db0f0; --ira-soft:#1b2c48; --fut:#eba463; --fut-soft:#3a2816;
+  --ok:#62c78f; --ok-soft:#163826; --bad:#f08178; --bad-soft:#3d1d1b; --warn:#e6b84f; --warn-soft:#3a2e12;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f171d; --surface:#17222b; --ink:#e5edf3; --muted:#9aa9b5; --line:#2a3946;
+  --ira:#8db0f0; --ira-soft:#1b2c48; --fut:#eba463; --fut-soft:#3a2816;
+  --ok:#62c78f; --ok-soft:#163826; --bad:#f08178; --bad-soft:#3d1d1b; --warn:#e6b84f; --warn-soft:#3a2e12;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding-inline:16px;padding-block:0 64px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:1.7rem;font-weight:800}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+.ira{color:var(--ira)} .fut{color:var(--fut)}
+b.ira,b.fut{font-weight:700}
+
+/* nav */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.navin{max-width:820px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.links a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.9rem;padding:4px 10px;border-radius:999px}
+.links a:hover,.links a:focus-visible{background:var(--surface);color:var(--ink)}
+.score{font-variant-numeric:tabular-nums;font-size:.85rem;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.bar{width:64px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+
+/* hero */
+header{padding-block:40px 28px;display:grid;gap:16px}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;letter-spacing:-.02em}
+.thesis{font-family:var(--display);font-size:clamp(1.2rem,3.4vw,1.55rem);font-weight:500;line-height:1.4;max-width:34ch}
+.thesis b{font-weight:800;padding:0 .15em;border-radius:4px}
+.thesis b.ira{background:var(--ira-soft)} .thesis b.fut{background:var(--fut-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:.92rem;color:var(--muted)}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+.dot.ira{background:var(--ira)} .dot.fut{background:var(--fut)}
+
+section{padding-block:36px 8px;display:grid;gap:18px;scroll-margin-top:60px}
+.lead{color:var(--muted);max-width:62ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+
+/* guide */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.duo .card{display:grid;gap:10px;align-content:start}
+.duo .card.im{border-top:4px solid var(--ira)} .duo .card.in{border-top:4px solid var(--fut)}
+.duo ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:.85rem;padding:2px 10px;border-radius:999px;border:1px solid var(--line)}
+.chip.ira{background:var(--ira-soft);border-color:transparent}
+.chip.fut{background:var(--fut-soft);border-color:transparent}
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.95rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+tr:last-child td{border-bottom:0}
+.tag{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;padding:1px 7px;border-radius:4px;white-space:nowrap}
+.tag.ira{background:var(--ira-soft);color:var(--ira)} .tag.fut{background:var(--fut-soft);color:var(--fut)}
+
+/* exercises */
+.list{display:grid;gap:10px;counter-reset:q}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px 14px 48px;position:relative;counter-increment:q}
+.q::before{content:counter(q);position:absolute;left:16px;top:15px;font-family:var(--display);font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ch{display:inline-flex;gap:4px;vertical-align:baseline;margin:0 2px}
+.ch button{font:inherit;font-size:.95em;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:0 8px;cursor:pointer;line-height:1.6}
+.ch button:hover{border-color:var(--muted)}
+.ch button:focus-visible,.btn:focus-visible,input:focus-visible,.links a:focus-visible{outline:2px solid var(--ira);outline-offset:2px}
+.ch button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.ch.done button:not(.right){opacity:.35;cursor:default}
+.ch button.right.ira{background:var(--ira-soft);border-color:var(--ira);color:var(--ira);font-weight:700}
+.ch button.right.fut{background:var(--fut-soft);border-color:var(--fut);color:var(--fut);font-weight:700}
+.why{display:grid;gap:4px;margin-top:6px;font-size:.88rem;color:var(--muted)}
+.why:empty{display:none}
+.why div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+
+.story{display:grid;gap:12px}
+.story p{line-height:2.3}
+.fill{white-space:nowrap}
+.hint{font-size:.8em;color:var(--muted);margin-right:3px}
+.fill input{font:inherit;color:var(--ink);background:var(--bg);border:0;border-bottom:2px solid var(--line);padding:0 4px;border-radius:4px 4px 0 0;min-width:5ch;max-width:100%}
+.fill input.ok.ira{background:var(--ira-soft);border-color:var(--ira);color:var(--ira);font-weight:700}
+.fill input.ok.fut{background:var(--fut-soft);border-color:var(--fut);color:var(--fut);font-weight:700}
+.fill input.bad{background:var(--bad-soft);border-color:var(--bad)}
+.fill input.tilde{background:var(--warn-soft);border-color:var(--warn)}
+.fill input.shown{border-color:var(--muted);color:var(--muted)}
+.fix{font-size:.82em;margin-left:4px;white-space:normal}
+.fix.bad{color:var(--bad)} .fix.tilde{color:var(--warn)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:.92rem;font-weight:700;border-radius:8px;padding:6px 14px;cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--surface)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.msg{font-size:.9rem;color:var(--muted);align-self:center}
+
+.e-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.e-btns button{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:2px 10px;cursor:pointer}
+.e-btns button.picked.good{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.e-btns button.picked.nope{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.reveal{margin-top:8px;font-size:.92rem}
+.reveal[hidden]{display:none}
+
+.phr{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.phr ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.phr li{padding:6px 10px;border-radius:6px}
+.phr .im li{background:var(--ira-soft)} .phr .in li{background:var(--fut-soft)}
+
+.talk{display:grid;gap:12px}
+.talk .card{display:grid;gap:8px}
+details summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+details ul{margin:6px 0 0;padding-left:1.1em}
+#pistas td i b{font-style:normal;font-weight:700}
+/* time markers (A) */
+.tm{background:var(--warn-soft);border-radius:4px;padding:1px 6px;font-weight:700;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.tm i{white-space:nowrap;font-weight:400;font-size:.8em;color:var(--warn)}
+/* Turkish notes */
+.tr{border-left:4px solid var(--warn);display:grid;gap:8px}
+.tr .eyebrow{color:var(--warn)}
+.tr ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+/* memory deck (C) */
+.deck{display:grid;gap:12px;max-width:520px}
+.deck-nav,.deck-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#dPos{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.btn:disabled{opacity:.35;cursor:default}
+.mk{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:999px;justify-self:start}
+.mk.ok{background:var(--ok-soft);color:var(--ok)} .mk.no{background:var(--bad-soft);color:var(--bad)}
+.flip{font:inherit;color:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer;perspective:1000px;width:100%}
+.flip .in{display:grid;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip.instant .in{transition:none}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;display:grid;gap:12px;align-content:center;min-height:220px}
+.face.back{transform:rotateY(180deg);border-color:var(--ink)}
+.face .lang{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.face .en{font-family:var(--display);font-size:1.35rem;font-weight:700;line-height:1.3}
+.face .es{font-family:var(--display);font-size:1.35rem;font-weight:500;line-height:1.35}
+.face .es b{font-weight:800}
+.face small{color:var(--muted);font-size:.82rem}
+.flip:focus-visible{outline:2px solid var(--ira);outline-offset:3px;border-radius:14px}
+footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+section,.story,.list{grid-template-columns:minmax(0,1fr)}
+@media (max-width:520px){body{font-size:16px}.fill{white-space:normal}.q{padding-left:40px}.q::before{left:13px}.bar{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+
+/* added for this page */
+.pre{color:var(--ok)} b.pre{font-weight:700}
+.thesis b.pre{background:var(--ok-soft)}
+.dot.pre{background:var(--ok)}
+.tag.pre{background:var(--ok-soft);color:var(--ok)}
+.tag.cn{background:var(--warn-soft);color:var(--warn)}
+.tag.rec{border:1px solid var(--line);color:var(--muted)}
+.ch button.right.pre{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.ch button.right.cn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:700}
+.fill input.ok.pre{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.duo .card.pr{border-top:4px solid var(--ok)}
+.back-link{font-size:.9rem;color:var(--muted)}
+.back-link a{color:inherit}
+/* problems */
+.prob{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.prob .card{display:grid;gap:10px;align-content:start}
+.prob .sub{font-size:.85rem;color:var(--muted)}
+.gb{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.95rem}
+.gb li{padding:4px 10px;border-radius:6px}
+.gb .y{background:var(--ok-soft)} .gb .n{background:var(--bad-soft)}
+.gb .y::before{content:"✓ ";color:var(--ok);font-weight:700} .gb .n::before{content:"✗ ";color:var(--bad);font-weight:700}
+.you{font-size:.92rem;border-left:3px solid var(--line);padding-left:10px}
+/* writing */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.steps .card{padding:14px 16px;display:grid;gap:4px}
+.steps .t{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.model{display:grid;gap:12px}
+.model h3{font-size:1.35rem}
+.model p{line-height:1.75}
+.model b.ira{background:var(--ira-soft);border-radius:3px;padding:0 2px}
+.model b.fut{background:var(--fut-soft);border-radius:3px;padding:0 2px}
+.model b.pre{background:var(--ok-soft);border-radius:3px;padding:0 2px}
+.model .cn{background:var(--warn-soft);color:var(--warn);font-weight:700;border-radius:3px;padding:0 2px}
+.model .pp{text-decoration:underline dotted var(--muted) 2px;text-underline-offset:4px}
+.model .pn{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin-bottom:2px}
+textarea{width:100%;min-height:340px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;line-height:1.7;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--ira);outline-offset:2px}
+.wbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.wc{font-weight:700;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:999px}
+.wc.low{background:var(--warn-soft);color:var(--warn)} .wc.good{background:var(--ok-soft);color:var(--ok)} .wc.over{background:var(--bad-soft);color:var(--bad)}
+#timer{font-family:var(--display);font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.checks input{margin-top:5px;accent-color:var(--ok)}
+
+/* added for the exam page */
+:root{--sub:#7a3fa0;--sub-soft:#efe3f7;--ind:#0b7079;--ind-soft:#d9eff1}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sub:#c79be6;--sub-soft:#332042;--ind:#62c4cd;--ind-soft:#123438}}
+:root[data-theme="dark"]{--sub:#c79be6;--sub-soft:#332042;--ind:#62c4cd;--ind-soft:#123438}
+.cn{color:var(--warn)} .sub{color:var(--sub)}
+.dot.cn{background:var(--warn)} .dot.sub{background:var(--sub)}
+.tag.sub{background:var(--sub-soft);color:var(--sub)}
+.ch button.right.sub{background:var(--sub-soft);border-color:var(--sub);color:var(--sub);font-weight:700}
+.ch button.right.rec{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.fill input.ok.sub{background:var(--sub-soft);border-color:var(--sub);color:var(--sub);font-weight:700}
+.fill input.ok.cn{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:700}
+.fill input.ok.rec{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.rule{background:var(--surface);border-left:4px solid var(--ira);border-radius:0 8px 8px 0;padding:10px 16px}
+.wrongtxt b{color:var(--bad)} .oktxt{color:var(--ok)} s{color:var(--bad)}
+#errs a{color:inherit;white-space:nowrap}
+b.cn,b.sub,b.ind{font-weight:700} .ind{color:var(--ind)} .dot.ind{background:var(--ind)}
+.thesis b.cn{background:var(--warn-soft)} .tag.ind{background:var(--ind-soft);color:var(--ind)}
+.ch button.right.ind{background:var(--ind-soft);border-color:var(--ind);color:var(--ind);font-weight:700}
+.fill input.ok.ind{background:var(--ind-soft);border-color:var(--ind);color:var(--ind);font-weight:700}
+.model b.ind{background:var(--ind-soft);border-radius:3px;padding:0 2px} .model b.sub{background:var(--sub-soft);border-radius:3px;padding:0 2px}
+.model .kn{text-decoration:underline dotted var(--muted) 2px;text-underline-offset:4px}
+.reading ol{margin:12px 0 0;padding-left:1.4em;display:grid;gap:12px} .reading li::marker{font-weight:700;color:var(--muted)}
+textarea.short{min-height:110px} .sim{display:grid;gap:12px}
+.clock{font-family:var(--display);font-weight:800;font-size:1.3rem;font-variant-numeric:tabular-nums}
+section{padding-block:40px 12px}
+</style>
+</head><body>
+
+<nav aria-label="Secciones">
+  <div class="navin">
+    <div class="links">
+      <a href="#examen">El examen</a><a href="#lectura">A · Lectura</a><a href="#perifrasis">B · Perífrasis</a><a href="#pasados">C · Pasados</a><a href="#futuro">D · Futuro, si, cuando</a><a href="#texto1">E · Texto 1</a><a href="#texto2">F · Texto 2</a><a href="#tarjetas">G · Tarjetas</a><a href="#corrige">H · ¿Correcta?</a><a href="#completa">I · Completa</a><a href="#simulacro">J · Simulacro</a>
+    </div>
+    <div class="score" aria-live="polite"><div class="bar"><i id="barfill"></i></div><span id="score">0 / 0</span></div>
+  </div>
+</nav>
+
+<div class="wrap">
+<header>
+  <div class="back-link"><a href="../">← De Bebek a King's</a></div>
+  <div class="eyebrow">Español intermedio · Examen escrito · Dos horas</div>
+  <h1>Dos horas, tres partes</h1>
+  <p class="thesis">Antes <b class="ira">buscaba</b> todo en libros. <b class="cn">He dejado de</b> hacerlo. En el futuro, todo <b class="fut">será</b> diferente.</p>
+  <div class="legend">
+    <span><i class="dot ira"></i>Imperfecto</span>
+    <span><i class="dot ind"></i>Indefinido y perfecto</span>
+    <span><i class="dot cn"></i>Perífrasis</span>
+    <span><i class="dot fut"></i>Futuro</span>
+    <span><i class="dot pre"></i>Presente</span>
+    <span><i class="dot sub"></i>Pres. subj.</span>
+  </div>
+</header>
+
+<section id="examen">
+  <h2>El examen de un vistazo</h2>
+  <p class="lead">Así era el examen de enero de 2026. Sin diccionario ni apuntes. El tema era la inteligencia artificial; el tuyo puede ser otro, así que practica la estructura.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Parte</th><th>Puntos</th><th>Tiempo (consejo)</th><th>Qué te piden</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · Lectura</b></td><td>50</td><td>45 min</td><td>Un texto de 300 palabras y cuatro ejercicios: verdadero / falso / no se menciona (15), completar con una palabra del texto (15), dos preguntas (5), idea de cada párrafo (15)</td></tr>
+      <tr><td><b>2 · Texto 1</b></td><td>30</td><td>45 min</td><td>200–250 palabras: tu experiencia. Imperfecto y otros pasados, perífrasis, presente y futuro</td></tr>
+      <tr><td><b>3 · Texto 2</b></td><td>20</td><td>25 min</td><td>100–150 palabras: tu opinión sobre el futuro. Futuro, probabilidad, si + presente, cuando + pres. subj. (tres como mínimo), un ejemplo y un riesgo</td></tr>
+      <tr><td>Repasar</td><td></td><td>5 min</td><td>Tildes, concordancia, número de palabras</td></tr>
+    </tbody>
+  </table></div>
+  <p class="rule"><b>Ojo:</b> no escribas tu nombre ni datos que te identifiquen. Si pasas del límite más de un 10 %, el resto no se corrige. En el texto 1, la mitad de la nota es el contenido y la otra mitad, la lengua.</p>
+</section>
+
+<section id="lectura">
+  <h2>A · Lectura</h2>
+  <p class="lead">Los mismos cuatro ejercicios del examen, con otro texto. Pon 45 minutos.</p>
+  <div class="card reading" id="reading">
+    <h3>Siempre conectados</h3>
+    <ol>
+      <li>En los últimos quince años, las redes sociales han cambiado por completo nuestra forma de comunicarnos. Al principio, eran un pasatiempo de estudiantes que querían compartir fotos. Sin embargo, su uso se ha extendido a todas las edades y hoy hasta nuestros abuelos tienen un perfil.</li>
+      <li>Antes, para hablar con alguien que vivía lejos, escribíamos cartas o pagábamos llamadas carísimas. Ahora hemos dejado de esperar: una videollamada es gratis e inmediata. Gracias a esto, muchas familias separadas siguen manteniendo una relación muy estrecha.</li>
+      <li>Las redes también han transformado el comercio. Durante la pandemia, miles de pequeñas tiendas tuvieron que cerrar sus puertas y empezaron a vender por internet. Desde entonces, muchas han seguido creciendo, y algunos jóvenes han convertido su cuenta en una profesión que antes no existía.</li>
+      <li>No todo es positivo. Según varios psicólogos, compararse continuamente con vidas perfectas afecta a la autoestima. Además, muchos usuarios duermen peor porque llevan años mirando el móvil antes de acostarse.</li>
+      <li>Otro riesgo es la información falsa. Una noticia inventada se difunde en minutos, mientras que la corrección tarda días en llegar. Por eso, es fundamental comprobar las fuentes antes de compartir cualquier contenido.</li>
+      <li>En el futuro, probablemente pasaremos todavía más tiempo conectados. Aun así, los expertos creen que, con educación y límites claros, podremos disfrutar de las ventajas sin perder la salud ni la privacidad. Cuando aprendamos a apagar el móvil a tiempo, las redes volverán a ser lo que eran: una forma de estar más cerca.</li>
+    </ol>
+  </div>
+  <h3>1.1 · ¿Verdadero, falso o no se menciona?</h3>
+  <p class="rule"><b>Truco:</b> <b>F</b> = el texto dice lo contrario. <b>NM</b> = el texto no dice nada, aunque te parezca lógico.</p>
+  <div class="list" id="listTF"></div>
+  <h3>1.2 · Una palabra del texto</h3>
+  <p class="rule"><b>Truco:</b> mira qué falta (¿verbo, nombre, adjetivo, conector?) y copia la palabra exactamente igual.</p>
+  <div class="card story" data-group="A2"><div id="textA2"></div></div>
+  <h3>1.3 · Responde con tus palabras</h3>
+  <p class="rule"><b>Truco:</b> 3 puntos = 3 ideas. 2 puntos = 2 ideas. Frases cortas y correctas; no copies.</p>
+  <div class="talk" id="openA"></div>
+  <h3>1.4 · La idea de cada párrafo</h3>
+  <p class="rule"><b>Truco:</b> elige la idea de todo el párrafo, no una palabra que se repite. Tres frases no corresponden a ninguno: toca «–». El párrafo 4 es el ejemplo: <i>Las redes pueden afectar a la salud.</i></p>
+  <div class="list" id="listM"></div>
+</section>
+
+<section id="perifrasis">
+  <h2>B · Perífrasis: dos verbos juntos</h2>
+  <p class="rule"><b>Regla:</b> solo se conjuga el primer verbo. El segundo va en <b>infinitivo</b> o en <b>gerundio</b>. Aprende cada una con su preposición.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Perífrasis</th><th>In English</th><th>Türkçe</th><th>Ejemplo</th></tr></thead>
+    <tbody>
+      <tr><td>empezar <b class="cn">a</b> + inf.</td><td lang="en">to start doing</td><td lang="tr">-meye başlamak</td><td><b class="cn">Empecé a</b> usarla en 2023.</td></tr>
+      <tr><td>dejar <b class="cn">de</b> + inf.</td><td lang="en">to stop doing</td><td lang="tr">-meyi bırakmak</td><td><b class="cn">He dejado de</b> comprar libros.</td></tr>
+      <tr><td>volver <b class="cn">a</b> + inf.</td><td lang="en">to do again</td><td lang="tr">tekrar -mek</td><td><b class="cn">He vuelto a</b> leer en papel.</td></tr>
+      <tr><td>acabar <b class="cn">de</b> + inf.</td><td lang="en">to have just done</td><td lang="tr">az önce -mek</td><td><b class="cn">Acabo de</b> leer un artículo.</td></tr>
+      <tr><td>terminar <b class="cn">de</b> + inf.</td><td lang="en">to finish doing</td><td lang="tr">-meyi bitirmek</td><td><b class="cn">Terminé de</b> estudiar a las diez.</td></tr>
+      <tr><td>seguir + <b class="cn">gerundio</b></td><td lang="en">to keep doing, still</td><td lang="tr">hâlâ -yor, -meye devam etmek</td><td><b class="cn">Sigo escribiendo</b> yo sola.</td></tr>
+      <tr><td>llevar + tiempo + <b class="cn">gerundio</b></td><td lang="en">to have been doing for…</td><td lang="tr">…dir -yor</td><td><b class="cn">Llevo</b> dos años <b class="cn">estudiando</b> español.</td></tr>
+      <tr><td>soler + inf.</td><td lang="en">to usually do</td><td lang="tr">genelde -mek</td><td><b class="cn">Suelo</b> estudiar por la noche.</td></tr>
+      <tr><td>tener <b class="cn">que</b> + inf.</td><td lang="en">to have to</td><td lang="tr">-mek zorunda olmak</td><td><b class="cn">Hemos tenido que</b> cambiar.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tablebox"><table>
+    <thead><tr><th>✗ No</th><th>✓ Sí</th><th>Por qué</th></tr></thead>
+    <tbody>
+      <tr><td><s>Sigo a usar</s></td><td>Sigo <b class="cn">usando</b></td><td>seguir + gerundio</td></tr>
+      <tr><td><s>He estado estudiando por dos años</s></td><td><b class="cn">Llevo</b> dos años <b class="cn">estudiando</b></td><td lang="en">I have been studying for two years (and still am)</td></tr>
+      <tr><td><s>He dejado usar</s></td><td>He dejado <b class="cn">de</b> usar</td><td>dejar de + infinitivo</td></tr>
+      <tr><td><s>Empecé usar</s></td><td>Empecé <b class="cn">a</b> usar</td><td>empezar a + infinitivo</td></tr>
+    </tbody>
+  </table></div>
+  <div class="list" id="listB"></div>
+  <div class="card story" data-group="B2"><h3>Escribe la perífrasis completa</h3><div id="textB2"></div></div>
+</section>
+
+<section id="pasados">
+  <h2>C · Los pasados: antes, un día, desde entonces</h2>
+  <p class="rule"><b>Regla:</b> en el texto 1 usa los tres en este orden: cómo era antes, qué pasó y qué ha cambiado hasta hoy.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Para contar…</th><th>Tiempo</th><th>Pistas</th><th>Ejemplo</th></tr></thead>
+    <tbody>
+      <tr><td>cómo era la vida antes</td><td><span class="tag ira">imperfecto</span></td><td>antes, cuando era pequeña, siempre</td><td>Antes <b class="ira">escribíamos</b> cartas. <i lang="en">(we used to write)</i></td></tr>
+      <tr><td>un momento concreto</td><td><span class="tag ind">indefinido</span></td><td>en 2022, un día, hace dos años</td><td>En 2022 todo <b class="ind">cambió</b>. <i lang="en">(changed)</i></td></tr>
+      <tr><td>el resultado hasta hoy</td><td><span class="tag ind">perfecto</span></td><td>desde entonces, en los últimos años, ya</td><td>La IA <b class="ind">ha transformado</b> el trabajo. <i lang="en">(has transformed)</i></td></tr>
+    </tbody>
+  </table></div>
+  <div class="card tr" lang="tr">
+    <div class="eyebrow">Türkçe açıklama</div>
+    <p><b>-(i)yordu, -ardı</b> (eskiden hep öyleydi) → <b class="ira">imperfecto</b>: <i>mektup yazardık</i> → <b class="ira">escribíamos</b> cartas. <b>-di</b> (belli bir anda oldu) → <b class="ind">indefinido</b>: <i>2022'de her şey değişti</i> → todo <b class="ind">cambió</b>. <b>-di</b> ama bugüne kadar (son yıllarda) → <b class="ind">perfecto</b>: <i>son yıllarda çok değişti</i> → <b class="ind">ha cambiado</b> mucho.</p>
+  </div>
+  <div class="list" id="listC"></div>
+  <div class="card story" data-group="C2"><h3>Mi vida sin móvil</h3><div id="textC2"></div></div>
+</section>
+
+<section id="futuro">
+  <h2>D · Futuro, probabilidad, si y cuando</h2>
+  <p class="rule"><b>Regla:</b> el texto 2 pide al menos tres de estas cuatro estructuras. Usa las cuatro.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Estructura</th><th>Forma</th><th>Ejemplo</th><th>In English</th></tr></thead>
+    <tbody>
+      <tr><td>Futuro simple</td><td><span class="tag fut">futuro</span></td><td>La IA <b class="fut">cambiará</b> las clases.</td><td lang="en">will change</td></tr>
+      <tr><td>Seguramente, probablemente, posiblemente</td><td><span class="tag fut">+ futuro</span></td><td>Seguramente <b class="fut">habrá</b> tutores virtuales.</td><td lang="en">probably</td></tr>
+      <tr><td>Quizás, tal vez</td><td><span class="tag sub">+ pres. subj.</span> o futuro</td><td>Quizás <b class="sub">haya</b> más exámenes orales.</td><td lang="en">maybe</td></tr>
+      <tr><td>Es posible que, es probable que</td><td><span class="tag sub">+ pres. subj.</span></td><td>Es probable que <b class="sub">desaparezcan</b> los libros.</td><td lang="en">it's likely that</td></tr>
+      <tr><td>Si (condición)</td><td><span class="tag pre">presente</span>, <span class="tag fut">futuro</span></td><td>Si la <b class="pre">usamos</b> bien, <b class="fut">aprenderemos</b> más.</td><td lang="en">if we use…, we will…</td></tr>
+      <tr><td>Cuando (futuro)</td><td><span class="tag sub">pres. subj.</span>, <span class="tag fut">futuro</span></td><td>Cuando <b class="sub">tengamos</b> leyes, <b class="fut">habrá</b> menos riesgos.</td><td lang="en">when we have…, there will…</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tablebox"><table>
+    <thead><tr><th>Pres. subj.</th><th>Forma</th><th>Yo → subj.</th></tr></thead>
+    <tbody>
+      <tr><td>-ar</td><td>us<b class="sub">e</b>, us<b class="sub">es</b>, us<b class="sub">e</b>, us<b class="sub">emos</b>, us<b class="sub">éis</b>, us<b class="sub">en</b></td><td>cambio → cambie</td></tr>
+      <tr><td>-er, -ir</td><td>aprend<b class="sub">a</b>, aprend<b class="sub">as</b>, aprend<b class="sub">a</b>, aprend<b class="sub">amos</b>, aprend<b class="sub">áis</b>, aprend<b class="sub">an</b></td><td>tengo → tenga · hago → haga</td></tr>
+      <tr><td>irregulares</td><td>ser: <b class="sub">sea</b> · haber: <b class="sub">haya</b> · ir: <b class="sub">vaya</b> · saber: <b class="sub">sepa</b> · estar: <b class="sub">esté</b></td><td>puedo → pueda, podamos</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card tr" lang="tr">
+    <div class="eyebrow">Türkçe açıklama · -se / -ince</div>
+    <p><b>-se / -sa</b> → si + <b class="pre">presente</b>: <i>iyi kullanırsak</i> → si la <b class="pre">usamos</b> bien. <b>-ince / -diğimiz zaman</b> (gelecek) → cuando + <b class="sub">pres. subj.</b>: <i>yasalarımız olunca</i> → cuando <b class="sub">tengamos</b> leyes.</p>
+  </div>
+  <div class="list" id="listD"></div>
+  <div class="card story" data-group="D2"><h3>Escribe el verbo</h3><div id="textD2"></div></div>
+</section>
+
+<section id="texto1">
+  <h2>E · Texto 1: tu experiencia (30 puntos)</h2>
+  <p class="lead">Cinco puntos en la consigna = cinco párrafos cortos. Cada párrafo tiene su tiempo verbal.</p>
+  <div class="tablebox"><table>
+    <thead><tr><th>Párrafo</th><th>Palabras</th><th>Tiempos</th><th>Para empezar</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Introducción</td><td>25–30</td><td>presente, ir a</td><td>En este texto voy a contar mi experiencia con…</td></tr>
+      <tr><td>2 · Cómo ha cambiado la vida</td><td>50–55</td><td>imperfecto, indefinido, perfecto</td><td>Hace unos años… / Antes… / Desde entonces…</td></tr>
+      <tr><td>3 · Cómo lo uso yo</td><td>50–60</td><td>perífrasis</td><td>Empecé a… / He dejado de… / Llevo… / Sigo…</td></tr>
+      <tr><td>4 · Ventajas y desventajas</td><td>35–45</td><td>presente</td><td>La ventaja principal es que… / En cambio, …</td></tr>
+      <tr><td>5 · El futuro y conclusión</td><td>45–55</td><td>futuro, si, cuando</td><td>En el futuro… / Si… / Cuando… / En conclusión, …</td></tr>
+    </tbody>
+  </table></div>
+  <div class="card model" id="model1"></div>
+  <p class="lead">Este modelo responde al tema de enero de 2026 y tiene <span id="mw1"></span> palabras.</p>
+</section>
+
+<section id="texto2">
+  <h2>F · Texto 2: tu opinión sobre el futuro (20 puntos)</h2>
+  <p class="lead">Opinión → ejemplo → riesgo → conclusión. Marca mentalmente las estructuras que has usado.</p>
+  <div class="card model" id="model2"></div>
+  <p class="lead">Este modelo tiene <span id="mw2"></span> palabras y usa las cuatro estructuras.</p>
+  <h3>Frases que sirven para cualquier tema</h3>
+  <div class="tablebox"><table>
+    <thead><tr><th>Para…</th><th>Frase</th><th>In English</th></tr></thead>
+    <tbody>
+      <tr><td>opinar</td><td>En mi opinión, … / Creo que + indicativo</td><td lang="en">in my opinion, I think that</td></tr>
+      <tr><td>dar un ejemplo</td><td>Por ejemplo, … / Un buen ejemplo es…</td><td lang="en">for example</td></tr>
+      <tr><td>presentar el riesgo</td><td>Sin embargo, también hay un riesgo: …</td><td lang="en">however, there is also a risk</td></tr>
+      <tr><td>comparar</td><td>En cambio, … / mientras que…</td><td lang="en">on the other hand, whereas</td></tr>
+      <tr><td>dar la causa</td><td>ya que… / por eso…</td><td lang="en">since, that's why</td></tr>
+      <tr><td>concluir</td><td>En resumen, … / En conclusión, …</td><td lang="en">to sum up</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="tarjetas">
+  <h2>G · Tarjetas de memoria</h2>
+  <p class="lead" lang="en">Say it in Spanish, then tap the card to check.</p>
+  <div class="deck" id="deck">
+    <div class="deck-nav">
+      <button type="button" class="btn ghost" id="dPrev" aria-label="Tarjeta anterior">‹ Anterior</button>
+      <span id="dPos" aria-live="polite"></span>
+      <button type="button" class="btn ghost" id="dNext" aria-label="Tarjeta siguiente">Siguiente ›</button>
+    </div>
+    <button type="button" class="flip" id="card" aria-pressed="false"><span class="in"><span class="face front"><span class="lang" id="cLang"></span><span class="en" id="cQ"></span><small>Toca para ver el español</small></span><span class="face back" aria-hidden="true"><span class="es" id="cA"></span><span id="cT"></span><small id="cW"></small></span></span></button>
+    <div class="deck-foot">
+      <div class="actions" id="dMark"><span class="msg">¿La sabías?</span><button type="button" class="btn ghost" data-mark="no">Todavía no</button><button type="button" class="btn" data-mark="ok">¡Sí!</button></div>
+      <span class="msg" id="dTally"></span>
+    </div>
+    <div class="card" id="deckDone" hidden><h3>¡Mazo terminado!</h3><p id="doneTxt"></p><div class="actions"><button type="button" class="btn" id="dMiss">Repasar las que fallé</button><button type="button" class="btn ghost" id="dAll">Barajar todo de nuevo</button></div></div>
+  </div>
+</section>
+
+<section id="corrige">
+  <h2>H · ¿Correcta o incorrecta?</h2>
+  <p class="lead">Errores típicos de examen. Todo mezclado.</p>
+  <div class="list" id="listH"></div>
+</section>
+
+<section id="completa">
+  <h2>I · Completa el texto</h2>
+  <p class="lead">Otro texto 1, ahora sobre las redes sociales. Elige y escribe.</p>
+  <div class="card story" data-group="I"><div id="textI"></div></div>
+</section>
+
+<section id="simulacro">
+  <h2>J · Simulacro de escritura</h2>
+  <p class="lead">Temas nuevos, mismas instrucciones. Lo que escribes se guarda en este navegador.</p>
+  <div class="card sim" data-sim="1" data-min="45" data-lo="200" data-hi="250">
+    <h3>Texto 1 · 200–250 palabras</h3>
+    <p lang="en">Write a section for a student magazine about <b>how we shop and dress today</b>, from your own experience. Include: a short introduction; how shopping has changed; how you personally buy clothes; advantages and disadvantages of buying online; your views on the future of fashion. Use the imperfect and other past tenses, verbal periphrases, the present and the future.</p>
+  </div>
+  <div class="card sim" data-sim="2" data-min="25" data-lo="100" data-hi="150">
+    <h3>Texto 2 · 100–150 palabras</h3>
+    <p lang="en">Give your opinion on <b>how travel will change in the next five years</b>. Include one specific example and one risk. Use at least three: simple future, adverbs of probability, si + present, cuando + present subjunctive.</p>
+  </div>
+  <h3>Antes de entregar</h3>
+  <ul class="checks card" id="checksK"></ul>
+</section>
+
+<footer>Español intermedio · Práctica para el examen escrito · Los textos y ejercicios de esta página son originales</footer>
+</div>
+
+<script>
+/* rule: [colour class, label, reason] */
+const R={
+  pa:["cn","A + infinitivo","Empezar a, volver a + infinitivo"],
+  pd:["cn","De + infinitivo","Dejar de, acabar de, terminar de + infinitivo"],
+  pg:["cn","Gerundio","Seguir y llevar + gerundio"],
+  pl:["cn","Llevar","Empezó en el pasado y continúa: llevar + tiempo + gerundio"],
+  ps:["cn","Soler","Soler + infinitivo, sin preposición = usually"],
+  pq:["cn","Tener que","Obligación: tener que + infinitivo"],
+  pv:["cn","Significado","Elige por el sentido de la frase"],
+  im:["ira","Imperfecto","Cómo era antes: costumbre o descripción"],
+  id:["ind","Indefinido","Un momento concreto y terminado"],
+  pf:["ind","Perfecto","Desde entonces hasta hoy"],
+  pr:["pre","Presente","Lo que pasa ahora"],
+  fu:["fut","Futuro","Predicción o consecuencia"],
+  fp:["fut","Probabilidad + futuro","Seguramente, probablemente, posiblemente + futuro"],
+  si:["pre","Si + presente","Después de «si» para el futuro: presente"],
+  cu:["sub","Cuando + pres. subj.","Todavía no ha pasado"],
+  ep:["sub","Es probable que + pres. subj.","Es posible / probable que pide pres. subj."],
+  hb:["fut","Habrá","There will be = habrá, siempre singular"],
+  ad:["cn","Conector","Añade una idea"],
+  ct:["cn","Conector","Presenta un contraste"],
+  cl:["cn","Conector","Cierra el texto"],
+  tx:["rec","Del texto","Está igual en el texto"]
+};
+/* a key that is not in R is itself the reason (reading exercises) */
+const rule=k=>R[k]||["rec","Texto",k];
+const blanks={}; let n=0;
+function parse(tpl){
+  return tpl.replace(/\{([^}]+)\}/g,(m,body)=>{
+    const id="b"+(++n);
+    if(body.includes("=")){
+      const [v,rest]=body.split("="); const [ans,r]=rest.split("|");
+      const list=ans.split("/");
+      const w=Math.max(...list.map(s=>s.length))+2;
+      blanks[id]={type:"fill",ans:list,r,status:null};
+      return `<span class="fill"><span class="hint">(${v})</span><input id="${id}" aria-label="${v}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:${w}ch"><span class="fix" id="${id}f"></span></span>`;
+    }
+    const p=body.split("|"); const r=p.pop(); const ci=+p.pop();
+    blanks[id]={type:"choice",ci,opts:p,r,status:null};
+    return `<span class="ch" id="${id}">`+p.map((o,i)=>`<button type="button" data-b="${id}" data-i="${i}">${o}</button>`).join("")+`</span>`;
+  });
+}
+
+const $=id=>document.getElementById(id);
+const choiceList=(el,items)=>{$(el).innerHTML=items.map(t=>`<div class="q"><div>${parse(t)}</div><div class="why"></div></div>`).join("")};
+const actions=()=>`<div class="actions"><button type="button" class="btn" data-act="check">Comprobar</button><button type="button" class="btn ghost" data-act="show">Ver soluciones</button><span class="msg"></span></div>`;
+const fillText=(el,ps)=>{$(el).innerHTML=ps.map(p=>`<p>${parse(p)}</p>`).join("")+actions()};
+
+/* A · lectura */
+choiceList("listTF",[
+"Las redes sociales nacieron como una herramienta para las empresas. {T|F|NM|1|Falso, párrafo 1: eran un pasatiempo de estudiantes.}",
+"Hoy hay usuarios de todas las edades. {T|F|NM|0|Verdadero, párrafo 1: «su uso se ha extendido a todas las edades».}",
+"La gente prefiere las videollamadas a los mensajes de texto. {T|F|NM|2|No se menciona: el párrafo 2 compara las videollamadas con las cartas y las llamadas, no con los mensajes.}",
+"Gracias a las redes hay trabajos que antes no existían. {T|F|NM|0|Verdadero, párrafo 3: «una profesión que antes no existía».}",
+"El gobierno va a prohibir las redes a los menores. {T|F|NM|2|No se menciona: el párrafo 6 habla de educación y límites, no de leyes ni de menores.}"
+]);
+fillText("textA2",[
+"Las redes han cambiado por <b>completo</b> (ejemplo) nuestra vida diaria. {1=Según|tx} un estudio reciente, los jóvenes pasan varias horas al día mirando la pantalla. {2=Además|tx}, muchos se comparan con los demás y eso {3=afecta|tx} a su felicidad. Por eso, es {4=fundamental|tx} poner {5=límites|tx} en casa, sobre todo por la noche."
+]);
+$("openA").innerHTML=[
+["Según el texto, ¿qué cambios han traído las redes al comercio y al trabajo? (3 puntos)",["Muchas tiendas pequeñas empezaron a vender por internet. (1)","Muchas de ellas han crecido desde entonces. (1)","Han aparecido profesiones nuevas para los jóvenes. (1)"]],
+["Según el texto, ¿qué hace falta para usar bien las redes en el futuro? (2 puntos)",["Necesitamos educación. (1)","Hay que poner límites claros y apagar el móvil a tiempo. (1)"]]
+].map(([q,a],i)=>`<div class="card"><b>${i+1}. ${q}</b><textarea class="short" lang="es" spellcheck="false" aria-label="Respuesta ${i+1}"></textarea><details><summary>Ver las ideas que dan puntos</summary><ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul></details></div>`).join("");
+const mt=(s,i,why)=>`${s} {1|2|3|5|6|–|${i}|${why}}`;
+choiceList("listM",[
+mt("Una mentira viaja más rápido que la verdad.",3,"Párrafo 5: la noticia falsa tarda minutos; la corrección, días."),
+mt("La distancia ya no separa tanto a las familias.",1,"Párrafo 2: videollamadas y relación estrecha."),
+mt("Las tiendas tradicionales van a desaparecer.",5,"Ninguno: el párrafo 3 dice que muchas empezaron a vender por internet y crecieron."),
+mt("Las redes han creado nuevas formas de ganar dinero.",2,"Párrafo 3: ventas por internet y profesiones nuevas."),
+mt("Lo que empezó como un juego de unos pocos ahora es de todos.",0,"Párrafo 1: de los estudiantes a los abuelos."),
+mt("Las empresas venden nuestros datos personales.",5,"Ninguno: el párrafo 6 nombra la privacidad, pero no dice esto."),
+mt("Con un uso responsable, las redes tendrán un futuro positivo.",4,"Párrafo 6: educación, límites y ventajas."),
+mt("Los jóvenes deberían dejar las redes para siempre.",5,"Ninguno: el texto habla de límites, no de dejarlas.")
+]);
+
+/* B · perífrasis */
+choiceList("listB",[
+"El año pasado empecé {usar|a usar|1|pa} una aplicación para aprender español.",
+"He dejado {de comprar|comprar|0|pd} ropa que no necesito.",
+"Mi hermana sigue {a vivir|viviendo|1|pg} en Estambul.",
+"Llevo dos años {estudiando|estudiar|0|pg} en Londres.",
+"{He estado viviendo|Llevo|1|pl} seis meses viviendo en esta residencia.",
+"No tengo hambre: {acabo de|dejo de|0|pv} comer.",
+"¡Qué película! Quiero {seguir a verla|volver a verla|1|pa} mañana.",
+"{Suelo|Suelo a|0|ps} ir a clase andando.",
+"Durante la pandemia {tuvimos que|tuvimos|0|pq} estudiar en casa.",
+"Antes comía carne todos los días, pero {he dejado de|he vuelto a|0|pv} hacerlo.",
+"¿Todavía usas Facebook? – Sí, {sigo usándolo|acabo de usarlo|0|pv}.",
+"Cuando terminé {a estudiar|de estudiar|1|pd}, salí con Elif."
+]);
+fillText("textB2",[
+"El año pasado {yo, empezar + usar=empecé a usar|pa} la IA para estudiar. {llevar + practicar: yo=Llevo|pl} un año {practicar=practicando|pg} así. {yo, dejar + copiar: perfecto=He dejado de copiar|pd} las respuestas, porque no aprendía nada, pero {yo, seguir + usar: presente=sigo usando|pg} la aplicación para corregir mis errores.",
+"{yo, acabar + leer: presente=Acabo de leer|pd} que muchos estudiantes {soler + estudiar=suelen estudiar|ps} con el móvil. Yo {volver + escribir: perfecto=he vuelto a escribir|pa} a mano, porque así recuerdo mejor las palabras."
+]);
+
+/* C · pasados */
+choiceList("listC",[
+"Antes, la gente {escribía|escribió|0|im} cartas.",
+"En 2022 {salía|salió|1|id} una aplicación que lo cambió todo.",
+"En los últimos años, la tecnología {ha cambiado|cambiaba|0|pf} nuestra vida.",
+"Cuando era pequeña, no {tuve|tenía|1|im} móvil.",
+"Hace dos años {empecé|empezaba|0|id} la universidad.",
+"Desde entonces, mis notas {han mejorado|mejoraban|0|pf} mucho.",
+"Mi abuela siempre {compraba|compró|0|im} en el mercado del barrio.",
+"Un día {me daba cuenta|me di cuenta|1|id} de que pasaba cinco horas al día con el móvil.",
+"Los teléfonos de antes {fueron|eran|1|im} grandes y caros.",
+"Ya {he terminado|terminaba|0|pf} el trabajo de esta semana."
+]);
+fillText("textC2",[
+"Cuando {yo, ser=era|im} pequeña, no {yo, tener=tenía|im} móvil. Mis amigas y yo {jugar=jugábamos|im} en la calle y {hablar=hablábamos|im} durante horas. A los doce años, mi madre me {comprar=compró|id} mi primer teléfono y todo {cambiar=cambió|id}.",
+"Desde entonces, mi vida {cambiar=ha cambiado|pf} mucho: {yo, conocer=he conocido|pf} a gente de todo el mundo, pero también {yo, perder=he perdido|pf} muchas horas de sueño."
+]);
+
+/* D · futuro */
+choiceList("listD",[
+"Seguramente los coches {serán|sean|0|fp} eléctricos en 2040.",
+"Es probable que los profesores {usan|usen|1|ep} más la IA.",
+"Si {aprenderemos|aprendemos|1|si} a usarla, será una gran ayuda.",
+"Cuando {terminaré|termine|1|cu} la carrera, viviré en Madrid.",
+"Probablemente {habrá|habrán|0|hb} más clases por internet.",
+"Es posible que algunas profesiones {desaparezcan|desaparecerán|0|ep}.",
+"Si los estudiantes copian, no {aprendan|aprenderán|1|fu} nada.",
+"Cuando los robots {puedan|podrán|0|cu} cocinar, tendremos más tiempo.",
+"Si {hay|haya|0|si} leyes claras, habrá menos problemas.",
+"Cuando la tecnología {es|sea|1|cu} más barata, todos la usarán.",
+"Posiblemente la gente {trabajará|trabaje a|0|fp} menos horas.",
+"Dentro de cinco años, los libros de papel {valerán|valdrán|1|fu} mucho más."
+]);
+fillText("textD2",[
+"En los próximos cinco años, las clases {cambiar=cambiarán|fu} mucho. Seguramente cada alumno {tener=tendrá|fp} un tutor virtual. Si un estudiante no {entender=entiende|si} algo, el tutor se lo {explicar=explicará|fu} otra vez.",
+"Es posible que algunos alumnos {copiar=copien|ep} sus trabajos. Cuando las universidades {saber=sepan|cu} cómo controlarlo, {haber=habrá|hb} menos problemas. Cuando nosotros {ser=seamos|cu} mayores, todo {ser=será|fu} diferente."
+]);
+
+/* E, F · modelos */
+const i_=s=>`<b class="ira">${s}</b>`,d_=s=>`<b class="ind">${s}</b>`,p_=s=>`<b class="cn">${s}</b>`,f_=s=>`<b class="fut">${s}</b>`,r_=s=>`<b class="pre">${s}</b>`,s_=s=>`<b class="sub">${s}</b>`,k_=s=>`<u class="kn">${s}</u>`;
+const M1=[
+["1 · Introducción",`Soy estudiante universitaria y uso la inteligencia artificial casi todos los días. En este texto voy a contar mi experiencia y mi opinión sobre esta tecnología.`],
+["2 · Cómo ha cambiado nuestra vida",`Hace unos años, la IA ${i_("parecía")} ciencia ficción. Cuando ${i_("estaba")} en el colegio, ${i_("buscaba")} la información en libros y ${i_("tardaba")} horas en hacer un resumen. En 2022 ${d_("salieron")} los primeros asistentes populares y todo ${d_("cambió")} muy rápido. ${k_("Desde entonces")}, la IA ${d_("ha transformado")} nuestra forma de trabajar, de comprar y de comunicarnos.`],
+["3 · Cómo la uso yo",`Yo ${p_("empecé a usarla")} en mi primer año de universidad. ${k_("Al principio")} le ${i_("pedía")} respuestas, pero ${d_("me di cuenta")} de que así no ${i_("aprendía")}. ${k_("Por eso")}, ${p_("he dejado de copiar")} y ahora la uso para practicar español y organizar mis apuntes. ${p_("Llevo un año estudiando")} así y mis notas ${d_("han mejorado")}. ${k_("Sin embargo")}, ${p_("sigo escribiendo")} mis trabajos yo sola.`],
+["4 · Ventajas y desventajas",`La ventaja principal es que ahorra tiempo y explica las cosas con paciencia. ${k_("Además")}, está disponible a cualquier hora. ${k_("En cambio")}, a veces se equivoca, gasta mucha energía y puede hacernos más perezosos.`],
+["5 · El futuro",`En el futuro, la IA ${f_("será")} todavía más importante. Probablemente ${f_("ayudará")} a los médicos a encontrar nuevos tratamientos, pero algunas profesiones ${f_("desaparecerán")}. Si la ${r_("usamos")} con responsabilidad, ${f_("viviremos")} mejor. Cuando ${s_("tengamos")} leyes claras, ${f_("habrá")} menos riesgos. ${k_("En conclusión")}, la IA es una herramienta excelente, pero nosotros ${p_("tenemos que seguir pensando")}.`]
+];
+const M2=[
+["Opinión",`En mi opinión, la IA ${f_("transformará")} la educación en los próximos cinco años. Seguramente cada estudiante ${f_("tendrá")} un tutor virtual que ${f_("conocerá")} su nivel y sus dificultades.`],
+["Ejemplo",`${k_("Por ejemplo")}, si un alumno no ${r_("entiende")} un tema de matemáticas, el tutor se lo ${f_("explicará")} de otra manera y le ${f_("dará")} más ejercicios. Así, los profesores ${f_("tendrán")} más tiempo para hablar con sus estudiantes.`],
+["Riesgo",`${k_("Sin embargo")}, también hay un riesgo: la honestidad académica. Es posible que muchos alumnos ${s_("copien")} trabajos enteros y no ${s_("aprendan")} nada. ${k_("Por eso")}, quizás las universidades ${s_("hagan")} más exámenes orales. Cuando los estudiantes ${s_("sepan")} usar la IA de forma ética, ${f_("será")} una gran ayuda.`],
+["Conclusión",`${k_("En resumen")}, la IA ${f_("cambiará")} las clases, pero no ${f_("podrá")} sustituir a un buen profesor.`]
+];
+const words=s=>(s.replace(/<[^>]+>/g,"").match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9'’]+/g)||[]).length;
+[[M1,1],[M2,2]].forEach(([m,k])=>{$("model"+k).innerHTML=m.map(([l,h])=>`<div><span class="pn">${l}</span><p>${h}</p></div>`).join("");$("mw"+k).textContent=m.reduce((a,[,h])=>a+words(h),0)});
+
+/* H · correcta o incorrecta */
+const BIN={H:{items:[
+["Llevo tres años viviendo en Londres.",true,"","Llevar + tiempo + gerundio."],
+["He dejado usar el coche.",false,"He dejado <b class='cn'>de</b> usar el coche.","Dejar de + infinitivo."],
+["Cuando era pequeña, tenía un diario.",true,"","Imperfecto para cómo era la vida antes."],
+["Cuando tendré tiempo, viajaré más.",false,"Cuando <b class='sub'>tenga</b> tiempo, viajaré más.","Cuando + pres. subj. para el futuro."],
+["La gente usan mucho el móvil.",false,"La gente <b class='pre'>usa</b> mucho el móvil.","«La gente» es singular."],
+["Es probable que haya más robots.",true,"","Es probable que + pres. subj."],
+["En el futuro habrán menos libros.",false,"En el futuro <b class='fut'>habrá</b> menos libros.","Habrá no tiene plural."],
+["Antes escribimos cartas todos los meses.",false,"Antes <b class='ira'>escribíamos</b> cartas todos los meses.","Costumbre en el pasado: imperfecto."],
+["Sigo usando las redes, pero con límites.",true,"","Seguir + gerundio."],
+["El problema más grande es la privacidad.",true,"","El problema es masculino; la privacidad, femenino."],
+["Si estudiaremos juntos, aprenderemos más.",false,"Si <b class='pre'>estudiamos</b> juntos, aprenderemos más.","Si + presente."],
+["La IA nos ayuda organizar el tiempo.",false,"La IA nos ayuda <b class='cn'>a</b> organizar el tiempo.","Ayudar a + infinitivo."],
+["En 2020 tuvimos que estudiar en casa.",true,"","Momento concreto: indefinido. Tener que + infinitivo."],
+["Otra desventaja es que gasta mucha energía.",true,"","Otra, sin «una» delante."]
+]}};
+const bState={H:{}};
+$("listH").innerHTML=BIN.H.items.map(([s],i)=>`<div class="q" data-set="H" data-e="${i}"><div>${s}</div><div class="e-btns"><button type="button" data-v="1">Correcta</button><button type="button" data-v="0">Incorrecta</button></div><div class="reveal" hidden></div></div>`).join("");
+
+/* I · completa */
+fillText("textI",[
+"Uso las redes sociales todos los días. En este texto voy a contar mi experiencia.",
+"Antes, mis padres {llamar=llamaban|im} por teléfono a sus amigos y {quedar=quedaban|im} en un café. En 2010 {aparecer=apareció|id} Instagram y, {desde entonces|sin embargo|0|pf}, nuestra forma de hablar {cambiar=ha cambiado|pf} por completo.",
+"Yo {yo, empezar + usar=empecé a usar|pa} las redes a los trece años. {Al principio|En conclusión|0|im} {publicar: yo=publicaba|im} fotos de todo. Ahora {yo, dejar + publicar: perfecto=he dejado de publicar|pd} mi vida privada, pero {yo, seguir + hablar: presente=sigo hablando|pg} con mis amigas de Estambul cada día.",
+"La ventaja principal es que estamos cerca de la gente que queremos. {Además|En cambio|0|ad}, aprendemos cosas nuevas. {Por ejemplo|Sin embargo|1|ct}, perdemos mucho tiempo y dormimos peor.",
+"En el futuro, probablemente {nosotros, pasar=pasaremos|fp} más horas conectados. Si no {nosotros, poner=ponemos|si} límites, {nosotros, tener=tendremos|fu} problemas de salud. Cuando {nosotros, aprender=aprendamos|cu} a apagar el móvil, {nosotros, vivir=viviremos|fu} mejor. {En conclusión|Al principio|0|cl}, las redes son útiles, pero con límites."
+]);
+
+/* G · tarjetas: [en, tr, es, tag, why] */
+const H=[
+["I started using it two years ago.","Onu iki yıl önce kullanmaya başladım.","<b class='cn'>Empecé a</b> usarla hace dos años.","per","Empezar a + infinitivo."],
+["I have stopped buying books.","Kitap almayı bıraktım.","<b class='cn'>He dejado de</b> comprar libros.","per","Dejar de + infinitivo."],
+["I still live with my friends.","Hâlâ arkadaşlarımla yaşıyorum.","<b class='cn'>Sigo viviendo</b> con mis amigas.","per","Still + verbo = seguir + gerundio."],
+["I have been studying Spanish for two years.","İki yıldır İspanyolca çalışıyorum.","<b class='cn'>Llevo</b> dos años <b class='cn'>estudiando</b> español.","per","Llevar + tiempo + gerundio."],
+["I have just read an article.","Az önce bir makale okudum.","<b class='cn'>Acabo de</b> leer un artículo.","per","Acabar de + infinitivo."],
+["I have started reading on paper again.","Yeniden kâğıttan okumaya başladım.","<b class='cn'>He vuelto a</b> leer en papel.","per","Volver a + infinitivo = again."],
+["I usually study at night.","Genelde gece ders çalışırım.","<b class='cn'>Suelo</b> estudiar por la noche.","per","Soler + infinitivo."],
+["We used to write letters.","Eskiden mektup yazardık.","Antes <b class='ira'>escribíamos</b> cartas.","pas","Used to = imperfecto."],
+["In 2022 everything changed.","2022'de her şey değişti.","En 2022 todo <b class='ind'>cambió</b>.","pas","Momento concreto: indefinido."],
+["AI has transformed our lives.","Yapay zekâ hayatımızı değiştirdi.","La IA <b class='ind'>ha transformado</b> nuestras vidas.","pas","Hasta hoy: perfecto."],
+["I realised that I wasn't learning.","Öğrenmediğimi fark ettim.","<b class='ind'>Me di cuenta</b> de que no <b class='ira'>aprendía</b>.","pas","Realise = darse cuenta de que (no «realizar»)."],
+["There will probably be more virtual tutors.","Muhtemelen daha fazla sanal öğretmen olacak.","Probablemente <b class='fut'>habrá</b> más tutores virtuales.","fut","Probablemente + futuro."],
+["It's likely that some jobs will disappear.","Bazı mesleklerin yok olması muhtemel.","Es probable que algunas profesiones <b class='sub'>desaparezcan</b>.","fut","Es probable que + pres. subj."],
+["If we use it well, we will learn more.","İyi kullanırsak daha çok öğreneceğiz.","Si la <b class='pre'>usamos</b> bien, <b class='fut'>aprenderemos</b> más.","fut","Si + presente, futuro."],
+["When we have clear laws, there will be fewer risks.","Net yasalarımız olunca daha az risk olacak.","Cuando <b class='sub'>tengamos</b> leyes claras, <b class='fut'>habrá</b> menos riesgos.","fut","Cuando + pres. subj., futuro."],
+["The main advantage is that it saves time.","Başlıca avantajı zaman kazandırması.","La ventaja principal es que ahorra tiempo.","fra","Ventaja, desventaja: femenino."],
+["However, there is also a risk.","Ancak bir risk de var.","Sin embargo, también hay un riesgo.","fra","Para el texto 2."],
+["In my opinion, it will be very useful.","Bence çok faydalı olacak.","En mi opinión, <b class='fut'>será</b> muy útil.","fra","Para empezar el texto 2."],
+["It helps me to organise my notes.","Notlarımı düzenlememe yardımcı oluyor.","Me ayuda <b class='cn'>a</b> organizar mis apuntes.","fra","Ayudar a + infinitivo. Notes = apuntes."],
+["Since then, my grades have improved.","O zamandan beri notlarım yükseldi.","Desde entonces, mis notas <b class='ind'>han mejorado</b>.","pas","Desde entonces + perfecto. Grades = notas."]
+];
+const HT={per:"<span class='tag cn'>Perífrasis</span>",pas:"<span class='tag ira'>Pasado</span>",fut:"<span class='tag fut'>Futuro</span>",fra:"<span class='tag rec'>Frase útil</span>"};
+const card=$("card");
+let order=[],pos=0;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startDeck(keys){order=shuffle(keys.map(k=>({k,tr:Math.random()<.5,mark:null})));pos=0;render()}
+function setFlip(on){card.classList.toggle("on",on);card.setAttribute("aria-pressed",on);card.querySelector(".front").setAttribute("aria-hidden",on);card.querySelector(".back").setAttribute("aria-hidden",!on)}
+function render(){
+  const end=pos>=order.length;
+  card.hidden=end;$("dMark").hidden=end;$("deckDone").hidden=!end;
+  $("dPrev").disabled=pos===0;$("dNext").disabled=end;
+  const ok=order.filter(c=>c.mark==="ok").length,no=order.filter(c=>c.mark==="no").length;
+  $("dTally").textContent=`✓ ${ok} · ✗ ${no}`;
+  if(end){$("dPos").textContent=`${order.length} / ${order.length}`;
+    $("doneTxt").textContent=no?`Sabías ${ok} de ${order.length}. Te faltan ${no} por repasar.`:`¡Sabías ${ok} de ${order.length}!`;
+    $("dMiss").hidden=!no;return}
+  $("dPos").textContent=`${pos+1} / ${order.length}`;
+  card.classList.add("instant");setFlip(false);
+  const c=order[pos],[en,tr,es,t,why]=H[c.k];
+  $("cLang").textContent=c.tr?"Türkçe":"English";$("cQ").textContent=c.tr?tr:en;$("cQ").lang=c.tr?"tr":"en";
+  $("cA").innerHTML=es+(c.mark?` <span class="mk ${c.mark}">${c.mark==="ok"?"✓ la sabías":"✗ a repasar"}</span>`:"");
+  $("cT").innerHTML=HT[t];$("cW").textContent=why;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.remove("instant")));
+}
+const go=d=>{const n=pos+d;if(n<0||n>order.length)return;pos=n;render()};
+card.addEventListener("click",()=>{if(swiped){swiped=false;return}setFlip(!card.classList.contains("on"))});
+$("dPrev").addEventListener("click",()=>go(-1));
+$("dNext").addEventListener("click",()=>go(1));
+$("dMark").addEventListener("click",e=>{const b=e.target.closest("[data-mark]");if(!b)return;order[pos].mark=b.dataset.mark;go(1)});
+$("dMiss").addEventListener("click",()=>startDeck(order.filter(c=>c.mark==="no").map(c=>c.k)));
+$("dAll").addEventListener("click",()=>startDeck(H.map((_,k)=>k)));
+$("deck").addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){go(-1);e.preventDefault()}else if(e.key==="ArrowRight"){go(1);e.preventDefault()}});
+let sx=null,sy=null,swiped=false;
+card.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+card.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){swiped=true;setTimeout(()=>swiped=false,400);go(dx<0?1:-1)}});
+startDeck(H.map((_,k)=>k));
+
+/* J · simulacro */
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+document.querySelectorAll(".sim").forEach(box=>{
+  const k=box.dataset.sim,min=+box.dataset.min,lo=+box.dataset.lo,hi=+box.dataset.hi,max=Math.floor(hi*1.1);
+  box.insertAdjacentHTML("beforeend",`<div class="wbar"><span class="clock"></span><button type="button" class="btn go">Empezar</button><button type="button" class="btn ghost rs">Reiniciar reloj</button><span class="wc low"></span></div><textarea lang="es" spellcheck="false" aria-label="Texto ${k}"></textarea>`);
+  const q=s=>box.querySelector(s),ta=q("textarea"),key="eda-examen-t"+k;let left=min*60,tick=null;
+  const show=()=>q(".clock").textContent=`${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
+  const stop=t=>{clearInterval(tick);tick=null;q(".go").textContent=t};
+  const count=()=>{const w=words(ta.value),el=q(".wc");el.textContent=`${w} palabras`+(w<lo?` · faltan ${lo-w}`:w<=hi?" · ¡perfecto!":w<=max?" · un poco largo":` · lo que pase de ${max} no se corrige`);el.className="wc "+(w<lo?"low":w<=hi?"good":"over")};
+  ta.value=store.get(key)||"";show();count();
+  ta.addEventListener("input",()=>{store.set(key,ta.value);count()});
+  q(".go").addEventListener("click",()=>{if(tick)return stop("Seguir");if(left<=0)return;q(".go").textContent="Pausa";tick=setInterval(()=>{left--;show();if(left<=0)stop("¡Tiempo!")},1000)});
+  q(".rs").addEventListener("click",()=>{stop("Empezar");left=min*60;show()});
+});
+const KC=["He respondido a todos los puntos de la consigna","Texto 1: imperfecto, indefinido y perfecto","Texto 1: tres perífrasis (empezar a, dejar de, seguir, llevar…)","Texto 2: un ejemplo concreto y un riesgo","Texto 2: futuro, probabilidad, si + presente, cuando + pres. subj.","Al menos cinco conectores distintos","Concordancia: la gente usa, el problema, habrá","Tildes: será, habrá, cambió, tenía, además","Sin mi nombre ni datos personales","Número de palabras dentro del límite"];
+const saved=JSON.parse(store.get("eda-examen-checks")||"[]");
+$("checksK").innerHTML=KC.map((c,i)=>`<li><label><input type="checkbox" data-k="${i}" ${saved.includes(i)?"checked":""}><span>${c}</span></label></li>`).join("");
+$("checksK").addEventListener("change",()=>store.set("eda-examen-checks",JSON.stringify([...$("checksK").querySelectorAll("input:checked")].map(x=>+x.dataset.k))));
+
+/* logic */
+const norm=s=>s.toLowerCase().trim().replace(/\s+/g," ").replace(/^(yo|tú|tu|nosotras|nosotros|él|ella|ellos) /,"");
+const strip=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+
+function whyLine(b,word){const [t,name,txt]=rule(b.r);return `<div><span class="tag ${t}">${name}</span><span><b class="${t}">${word}</b> · ${txt}</span></div>`}
+
+document.addEventListener("click",e=>{
+  const ob=e.target.closest(".ch button");
+  if(ob){
+    const id=ob.dataset.b,b=blanks[id],i=+ob.dataset.i,wrap=document.getElementById(id);
+    if(wrap.classList.contains("done"))return;
+    if(i===b.ci){
+      if(b.status===null)b.status="ok";
+      ob.classList.add("right",rule(b.r)[0]); wrap.classList.add("done");
+      const why=wrap.closest(".q")?.querySelector(".why");
+      if(why)why.insertAdjacentHTML("beforeend",whyLine(b,b.opts[i]));
+      else ob.title=rule(b.r)[2];
+    }else{ if(b.status===null)b.status="bad"; ob.classList.add("wrong"); }
+    score();return;
+  }
+  const act=e.target.closest("[data-act]");
+  if(act){
+    const box=act.closest("[data-group]");let ok=0,tot=0;
+    box.querySelectorAll(".fill input").forEach(inp=>{
+      const b=blanks[inp.id],fix=document.getElementById(inp.id+"f");tot++;
+      inp.className="";fix.className="fix";fix.textContent="";
+      if(act.dataset.act==="show"){
+        if(b.status!=="ok"){inp.value=b.ans[0];inp.classList.add("shown");b.status="shown";}
+        else{inp.classList.add("ok",rule(b.r)[0]);ok++}
+        return;
+      }
+      const v=norm(inp.value);if(!v){b.status=null;return}
+      const A2=b.ans.map(norm);
+      if(A2.includes(v)){b.status="ok";ok++;inp.classList.add("ok",rule(b.r)[0]);inp.title=rule(b.r)[2];}
+      else if(A2.map(strip).includes(strip(v))){b.status="tilde";inp.classList.add("tilde");fix.classList.add("tilde");fix.textContent="→ falta la tilde: "+b.ans[0];}
+      else{b.status="bad";inp.classList.add("bad");fix.classList.add("bad");fix.textContent="→ "+b.ans[0]+" ("+rule(b.r)[2]+")";}
+    });
+    box.querySelector(".actions .msg").textContent=act.dataset.act==="check"?`${ok} de ${tot} correctas`:"Soluciones a la vista. Borra y vuelve a intentarlo cuando quieras.";
+    score();return;
+  }
+  const eb=e.target.closest(".e-btns button");
+  if(eb){
+    const q=eb.closest("[data-e]"),set=q.dataset.set,k=+q.dataset.e,[s,good,fix,why]=BIN[set].items[k];
+    if(k in bState[set])return;
+    const pick=eb.dataset.v==="1";bState[set][k]=pick===good;
+    eb.classList.add("picked",bState[set][k]?"good":"nope");
+    const rv=q.querySelector(".reveal");
+    const head=bState[set][k]?"<b style='color:var(--ok)'>¡Bien!</b> ":"<b style='color:var(--bad)'>No exactamente.</b> ";
+    const body=good?"La frase es correcta. ":"Corrección: "+fix+" ";
+    rv.innerHTML=head+body+why;rv.hidden=false;score();
+  }
+});
+document.addEventListener("input",e=>{if(e.target.matches(".fill input")){e.target.className="";const f=document.getElementById(e.target.id+"f");if(f){f.textContent="";f.className="fix"}}});
+
+function score(){
+  const all=Object.values(blanks);const tot=all.length+BIN.H.items.length;
+  const ok=all.filter(b=>b.status==="ok").length+Object.values(bState.H).filter(Boolean).length;
+  document.getElementById("score").textContent=`${ok} / ${tot} aciertos`;
+  document.getElementById("barfill").style.width=(ok/tot*100)+"%";
+}
+score();
+</script>
+</body></html>
